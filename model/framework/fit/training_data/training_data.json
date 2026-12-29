@@ -1,0 +1,42 @@
+{
+  "eos_id": "eos46ev",
+  "slug": "chemtb",
+  "task": "Annotation",
+  "subtask": "Activity prediction",
+  "status": "extracted",
+  "caveat": "A rebuild from ChEMBL 37 with the paper's recipe (8,522 rows, 2,353 active), not the authors' own table (8,518 rows, 2,424 active), which was only on a website that is now down. 13% of the support vectors of the shipped model match no stored molecule.",
+  "licence_note": "The compounds and MIC values come from ChEMBL. The stored file was built by Ersilia from ChEMBL 37 and carries the ChEMBL licence.",
+  "label_origin": "measured",
+  "negatives": "measured",
+  "training_subset": "full",
+  "data_match": "close",
+  "endpoints": [
+    {
+      "name": "proba_chemtb",
+      "status": "extracted",
+      "file": "data/proba_chemtb.csv",
+      "n_rows": 8522,
+      "n_positives": 2353,
+      "label_type": "binarised",
+      "label_rule": "1 (active): MIC < 5 uM against Mycobacterium tuberculosis; 0 (inactive): otherwise",
+      "cut_chosen_by": "authors",
+      "n_excluded": 0,
+      "n_dropped": 410,
+      "n_unparseable_smiles": 0,
+      "source": "https://www.ebi.ac.uk/chembl/api/data/activity.json?target_chembl_id=CHEMBL360&standard_type=MIC",
+      "source_key": "standard_value in uM, relation =, assays that name strain H37Rv, papers of 2010 to 2016 and 2018; one row per compound (molecule_chembl_id), canonical_smiles",
+      "dataset_url": "http://cadd.zju.edu.cn/chemtb/document",
+      "data_license": "CC-BY-SA-3.0",
+      "data_license_source": "https://ftp.ebi.ac.uk/pub/databases/chembl/ChEMBLdb/releases/chembl_37/LICENSE",
+      "data_license_basis": "database-terms",
+      "evidence": "The cut, the counts, the retraining on all compounds and the recipe are from the paper (https://doi.org/10.1093/bib/bbab068, pages 2, 3 and 12). Training size and classes read from https://github.com/ersilia-os/eos46ev/blob/ced0127/model/checkpoints/stack.joblib (random forest root weight 8,518; XGBoost first-tree root hessian 1826.5 with scale_pos_weight 0.5, which gives 2,424 actives). The stored file was compared with the 4,509 support vectors of the shipped SVM by their ECFP4 bits: 3,895 match a stored molecule with the same label, 20 only with the other label and 594 match none. The October 2026 file (14,269 rows) matched 3,623.",
+      "confidence": "medium",
+      "note": "The web server model, which is the one in the Hub, was retrained on all 8,518 compounds, so no part of the table was held out. The paper offers the datasets only on that website and names no supplement. Its recipe: MIC records of ChEMBL targets CHEMBL360, CHEMBL2111188 and CHEMBL2366634, units converted to uM, repeated values averaged, compounds with values on both sides of 5 uM removed (410 here, counted in n_dropped). 315 of those 410 match a support vector of the shipped model (77%, against 47% of the stored compounds), so many of them did train it: the authors seem to have treated conflicting values in another way. The paper does not give the ChEMBL release, the use of '>' values or the years: exact values only and the years 2010 to 2016 and 2018 were chosen in December 2026 because the molecules inside the model come from them; strain H37Rv is named in the paper's conclusion. Records in ug/mL were converted with the molecular weight. Claude built the file for Ersilia from the ChEMBL web service. One input of the model is 200 RDKit descriptors, scaled with curves that the descriptastorus package fitted on 100,000 compounds of the Novartis internal catalogue (Yang et al. 2019), which are not public."
+    }
+  ],
+  "migration": {
+    "from": "October 2026 collection record (README, manifest.csv and coverage.csv)",
+    "collected": "October 2026",
+    "converted": "2026-12-28"
+  }
+}
